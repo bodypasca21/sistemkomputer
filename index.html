@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI Informatika Kelas 12 - Sistem Komputer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfeff',
+                            100: '#cffaff',
+                            500: '#06b6d4',
+                            600: '#0891b2',
+                            700: '#0e7490',
+                            900: '#164e63',
+                        },
+                        darkbg: '#0f172a',
+                        cardbg: '#1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -10px rgba(6, 182, 212, 0.25);
+            border-color: rgba(6, 182, 212, 0.4);
+        }
+
+        .glow-text {
+            text-shadow: 0 0 12px rgba(6, 182, 212, 0.5);
+        }
+
+        .drag-item {
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .drag-item:active {
+            cursor: grabbing;
+            transform: scale(1.03);
+        }
+
+        .drop-zone {
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .drop-zone.drag-over {
+            background-color: rgba(6, 182, 212, 0.15) !important;
+            border-color: #06b6d4 !important;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.8; }
+        }
+
+        .animate-pulse-slow {
+            animation: pulseGlow 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyan-500 selection:text-white">
+
+    <!-- Top Decorative Line -->
+    <div class="h-1 bg-gradient-to-r from-cyan-500 via-indigo-500 to-purple-500 w-full fixed top-0 z-50"></div>
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-1 z-40 glass-card border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand / Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('beranda')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-cyan-500/20">
+                        <i class="fa-solid font-mono fa-microchip"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-white flex items-center gap-2">
+                            MPI <span class="text-cyan-400">Informatika</span>
+                        </h1>
+                        <p class="text-xs text-slate-400 hidden sm:block">Sistem Komputer • Kelas 12 SMA</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-1">
+                    <button id="nav-beranda" onclick="switchTab('beranda')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-cyan-400 bg-slate-800/80">
+                        <i class="fa-solid fa-house"></i> Beranda
+                    </button>
+                    <button id="nav-materi" onclick="switchTab('materi')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-800/50">
+                        <i class="fa-solid fa-book-open"></i> Materi
+                    </button>
+                    <button id="nav-aktivitas" onclick="switchTab('aktivitas')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-800/50">
+                        <i class="fa-solid fa-flask"></i> Laboratorium
+                    </button>
+                    <button id="nav-kuis" onclick="switchTab('kuis')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-800/50">
+                        <i class="fa-solid fa-graduation-cap"></i> Kuis Evaluasi
+                    </button>
+                </nav>
+
+                <!-- Profile / Status Badge -->
+                <div class="hidden lg:flex items-center gap-3 bg-slate-800/60 px-3 py-1.5 rounded-full border border-slate-700/50">
+                    <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
+                    <span class="text-xs text-slate-300 font-medium">Penguji: Guru Informatika</span>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button onclick="toggleMobileMenu()" class="md:hidden text-slate-300 hover:text-white p-2">
+                    <i class="fa-solid fa-bars text-xl" id="menu-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800 bg-slate-900/95 px-4 pt-2 pb-4 space-y-2">
+            <button onclick="switchTab('beranda')" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-semibold text-cyan-400 bg-slate-800 flex items-center gap-3">
+                <i class="fa-solid fa-house w-5"></i> Beranda
+            </button>
+            <button onclick="switchTab('materi')" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 flex items-center gap-3">
+                <i class="fa-solid fa-book-open w-5"></i> Materi Pembelajaran
+            </button>
+            <button onclick="switchTab('aktivitas')" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 flex items-center gap-3">
+                <i class="fa-solid fa-flask w-5"></i> Laboratorium Interaktif
+            </button>
+            <button onclick="switchTab('kuis')" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 flex items-center gap-3">
+                <i class="fa-solid fa-graduation-cap w-5"></i> Kuis Evaluasi (10 Soal)
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+
+        <!-- SECTION 1: BERANDA -->
+        <section id="section-beranda" class="tab-content space-y-8 transition-all duration-300">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 border border-slate-800 p-8 sm:p-12">
+                <div class="absolute -top-24 -right-24 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-3xl space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold">
+                        <i class="fa-solid fa-atom"></i> Media Pembelajaran Interaktif (MPI)
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+                        Membedah Muka & Dalaman <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-indigo-400 glow-text">Sistem Komputer</span>
+                    </h2>
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                        Selamat datang di modul interaktif Informatika Kelas 12 SMA. Pelajari arsitektur CPU, hirarki memori, eksekusi instruksi (Fetch-Decode-Execute), hingga interaksi kompleks antara Perangkat Keras, Perangkat Lunak, dan Brainware.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <button onclick="switchTab('materi')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-cyan-500/25 transition-all flex items-center gap-2">
+                            Mulai Belajar Materi <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button onclick="switchTab('kuis')" class="px-6 py-3 rounded-xl glass-card hover:bg-slate-800 text-slate-200 font-semibold text-sm transition-all flex items-center gap-2 border border-slate-700">
+                            Langsung ke Kuis <i class="fa-solid fa-vial"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Learning Objectives & Flow -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xl mb-4 border border-cyan-500/30">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">1. Arsitektur Komputer</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Memahami struktur Von Neumann vs Harvard, fungsi Control Unit (CU), Arithmetic Logic Unit (ALU), serta Register internal CPU.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 text-xs text-cyan-400 font-medium flex items-center justify-between">
+                        <span>4 Sub-Topik</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xl mb-4 border border-indigo-500/30">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">2. Memori & Bus Sistem</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Menganalisis hirarki memori (Cache L1-L3, RAM, Storage) dan jalur komunikasi data melalui Data/Address/Control Bus.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 text-xs text-indigo-400 font-medium flex items-center justify-between">
+                        <span>Simulasi Visual</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-xl mb-4 border border-purple-500/30">
+                            <i class="fa-solid fa-list-check"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">3. Evaluasi & Simulasi</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Uji pemahaman dengan 10 variasi soal interaktif (Pilihan Ganda, Menjodohkan, Drag & Drop, dan Benar-Salah).
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 text-xs text-purple-400 font-medium flex items-center justify-between">
+                        <span>Skor Serta Merta</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Learning Targets Checklist -->
+            <div class="glass-card rounded-2xl p-6 border border-slate-800">
+                <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-bullseye text-cyan-400"></i> Capaian Pembelajaran (CP) Elemen Sistem Komputer Kelas 12
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-300">
+                    <div class="flex items-start gap-3 bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+                        <i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i>
+                        <span>Peserta didik mampu menjelaskan mekanisme eksekusi instruksi CPU (Siklus Fetch-Decode-Execute).</span>
+                    </div>
+                    <div class="flex items-start gap-3 bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+                        <i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i>
+                        <span>Peserta didik mampu menganalisis hirarki memori serta pengaruhnya terhadap kecepatan komputasi.</span>
+                    </div>
+                    <div class="flex items-start gap-3 bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+                        <i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i>
+                        <span>Peserta didik memahami peran Sistem Operasi dalam mengelola memori, memori virtual, dan interupsi (Interrupt).</span>
+                    </div>
+                    <div class="flex items-start gap-3 bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
+                        <i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i>
+                        <span>Peserta didik mampu mengelompokkan komponen Hardware, Software, dan Brainware serta interaksinya.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: MATERI -->
+        <section id="section-materi" class="tab-content hidden space-y-6">
+            <!-- Header Materi & Nav Tabs -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-card p-6 rounded-2xl">
+                <div>
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-book-bookmark text-cyan-400"></i> Modul Pembelajaran Sistem Komputer
+                    </h2>
+                    <p class="text-slate-400 text-sm">Pilih topik materi di bawah untuk mendalami konsep sistem komputer tingkat lanjut.</p>
+                </div>
+                <!-- Sub-tabs -->
+                <div class="flex flex-wrap gap-2 bg-slate-900/80 p-1.5 rounded-xl border border-slate-800">
+                    <button onclick="switchMateriSubTab('m1')" id="materi-btn-m1" class="materi-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-cyan-400 bg-slate-800">1. Arsitektur CPU</button>
+                    <button onclick="switchMateriSubTab('m2')" id="materi-btn-m2" class="materi-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">2. Siklus CPU & Pipelining</button>
+                    <button onclick="switchMateriSubTab('m3')" id="materi-btn-m3" class="materi-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">3. Hirarki Memori</button>
+                    <button onclick="switchMateriSubTab('m4')" id="materi-btn-m4" class="materi-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">4. OS & Interupsi</button>
+                </div>
+            </div>
+
+            <!-- Sub Tab 1: Arsitektur CPU -->
+            <div id="materi-content-m1" class="materi-sub-content glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wider">Topik 1</span>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Komponen Utama & Arsitektur CPU</h3>
+                </div>
+                
+                <p class="text-slate-300 leading-relaxed text-sm sm:text-base">
+                    Central Processing Unit (CPU) sering disebut sebagai "otak" komputer. Di tingkat SMA Kelas 12, kita mempelajari bahwa CPU tidak hanya sebuah chip tunggal sederhana, melainkan terdiri dari subunit spesifik yang bekerja terkoordinasi secara presisi.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-6">
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 hover:border-cyan-500/50 transition-all">
+                        <div class="text-cyan-400 font-bold text-lg mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-gamepad"></i> Control Unit (CU)
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Mengatur dan mengendalikan alur perintah dalam sistem. CU mengambil instruksi dari memori utama, menginterpretasikannya, dan mengirim sinyal kendali ke komponen lain.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 hover:border-cyan-500/50 transition-all">
+                        <div class="text-emerald-400 font-bold text-lg mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-calculator"></i> ALU
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            <strong>Arithmetic Logic Unit</strong> melakukan seluruh operasi matematika (penjumlahan, pengurangan) dan logika (AND, OR, NOT, perbandingan).
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 hover:border-cyan-500/50 transition-all">
+                        <div class="text-purple-400 font-bold text-lg mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-bolt"></i> Register
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Memori ultra-cepat berkapasitas sangat kecil di dalam prosesor. Contoh: Program Counter (PC), Instruction Register (IR), dan Accumulator (ACC).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/60 p-5 rounded-xl border border-cyan-500/20">
+                    <h4 class="text-white font-bold text-sm mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-lightbulb text-yellow-400"></i> Model Arsitektur Von Neumann vs Harvard
+                    </h4>
+                    <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside">
+                        <li><strong>Von Neumann:</strong> Memori program dan memori data berbagi satu bus yang sama. Sederhana, namun memiliki batasan kecepatan (Von Neumann Bottleneck).</li>
+                        <li><strong>Harvard:</strong> Jalur (bus) memori untuk instruksi dan data dibuat terpisah. Memungkinkan akses data dan instruksi secara bersamaan, digunakan pada prosesor modern & DSP.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Sub Tab 2: Siklus CPU & Pipelining -->
+            <div id="materi-content-m2" class="materi-sub-content hidden glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wider">Topik 2</span>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Siklus Instruksi & Teknik Pipelining</h3>
+                </div>
+
+                <p class="text-slate-300 leading-relaxed text-sm">
+                    Bagaimana komputer menjalankan program? Setiap instruksi kode program akan diproses melalui tahapan siklus berulang yang disebut <strong>Fetch-Decode-Execute Cycle</strong>.
+                </p>
+
+                <!-- Step Diagram -->
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 py-4">
+                    <div class="bg-slate-900 p-4 rounded-xl border-l-4 border-cyan-500">
+                        <span class="text-cyan-400 font-extrabold text-xl">01</span>
+                        <h4 class="font-bold text-white text-sm my-1">Fetch (Mengambil)</h4>
+                        <p class="text-xs text-slate-400">CPU mengambil instruksi dari RAM/Cache berdasarkan alamat di Program Counter (PC).</p>
+                    </div>
+                    <div class="bg-slate-900 p-4 rounded-xl border-l-4 border-indigo-500">
+                        <span class="text-indigo-400 font-extrabold text-xl">02</span>
+                        <h4 class="font-bold text-white text-sm my-1">Decode (Menerjemahkan)</h4>
+                        <p class="text-xs text-slate-400">Control Unit menguraikan maksud kode instruksi menjadi sinyal operasi yang dipahami hardware.</p>
+                    </div>
+                    <div class="bg-slate-900 p-4 rounded-xl border-l-4 border-emerald-500">
+                        <span class="text-emerald-400 font-extrabold text-xl">03</span>
+                        <h4 class="font-bold text-white text-sm my-1">Execute (Mengeksekusi)</h4>
+                        <p class="text-xs text-slate-400">ALU atau unit terkait menjalankan operasi logika/matematika atau pemindahan data.</p>
+                    </div>
+                    <div class="bg-slate-900 p-4 rounded-xl border-l-4 border-purple-500">
+                        <span class="text-purple-400 font-extrabold text-xl">04</span>
+                        <h4 class="font-bold text-white text-sm my-1">Store / Writeback</h4>
+                        <p class="text-xs text-slate-400">Hasil perhitungan disimpan kembali ke Register atau RAM untuk digunakan selanjutnya.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/80 p-5 rounded-xl border border-slate-800 space-y-3">
+                    <h4 class="text-white font-bold text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-gears text-cyan-400"></i> Konsep CPU Pipelining
+                    </h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Tanpa <em>Pipelining</em>, CPU harus menyelesaikan seluruh 4 tahap untuk Instruksi 1 sebelum memulai Instruksi 2. Dengan Pipelining (layaknya garis perakitan pabrik), saat Instruksi 1 berada di tahap Decode, Instruksi 2 sudah mulai diambil (Fetch). Hal ini meningkatkan <strong>throughput</strong> instruksi secara signifikan!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Sub Tab 3: Hirarki Memori -->
+            <div id="materi-content-m3" class="materi-sub-content hidden glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wider">Topik 3</span>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Hirarki Memori & Bus Sistem</h3>
+                </div>
+
+                <p class="text-slate-300 leading-relaxed text-sm">
+                    Memori komputer dirancang berjenjang berdasarkan pertimbangan kecepatan akses, biaya per bit, dan kapasitas penyimpanan.
+                </p>
+
+                <!-- Piramida Visual -->
+                <div class="max-w-md mx-auto space-y-2 py-4">
+                    <div class="bg-cyan-500/20 border border-cyan-400/40 p-2.5 rounded-t-xl text-center text-xs font-bold text-cyan-300">
+                        Register CPU (Paling Cepat, Paling Mahal, Kapasitas Byte)
+                    </div>
+                    <div class="bg-indigo-500/20 border border-indigo-400/40 p-3 text-center text-xs font-bold text-indigo-300">
+                        Cache Memory L1, L2, L3 (Sangat Cepat, MB)
+                    </div>
+                    <div class="bg-purple-500/20 border border-purple-400/40 p-3.5 text-center text-xs font-bold text-purple-300">
+                        Main Memory / RAM (Cepat, Volatile, GB)
+                    </div>
+                    <div class="bg-slate-800 border border-slate-700 p-4 rounded-b-xl text-center text-xs font-bold text-slate-300">
+                        Secondary Storage: SSD / HDD (Lambat, Non-Volatile, TB)
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                        <h5 class="text-cyan-400 font-bold text-xs uppercase mb-1">Data Bus</h5>
+                        <p class="text-xs text-slate-400">Jalur dua arah (bi-directional) untuk mengalirkan data antar CPU, RAM, dan I/O.</p>
+                    </div>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                        <h5 class="text-indigo-400 font-bold text-xs uppercase mb-1">Address Bus</h5>
+                        <p class="text-xs text-slate-400">Jalur satu arah untuk menentukan alamat lokasi memori yang ingin dibaca atau ditulis.</p>
+                    </div>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                        <h5 class="text-purple-400 font-bold text-xs uppercase mb-1">Control Bus</h5>
+                        <p class="text-xs text-slate-400">Mengirim sinyal kendali seperti read, write, clock sync, dan status sistem.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub Tab 4: OS & Interupsi -->
+            <div id="materi-content-m4" class="materi-sub-content hidden glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wider">Topik 4</span>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Sistem Operasi, Virtual Memory & Interupsi</h3>
+                </div>
+
+                <p class="text-slate-300 leading-relaxed text-sm">
+                    Perangkat lunak sistem seperti Sistem Operasi (OS) bertindak sebagai jembatan penengah antara aplikasi dasar pengguna dengan perangkat keras mentah.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-2">
+                        <div class="text-emerald-400 font-bold text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-hard-drive"></i> Virtual Memory & Paging
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Teknik OS untuk memperluas RAM dengan memanfaatkan sebagian ruang penyimpanan sekunder (seperti Swap / Pagefile). Memungkinkan komputer menjalankan aplikasi besar melebihi kapasitas RAM fisik asli.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-2">
+                        <div class="text-amber-400 font-bold text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Mekanisme Interupsi (Interrupt)
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Sinyal mendadak dari hardware (misal ketikan keyboard / klik mouse) atau software yang menunda eksekusi CPU saat ini untuk menangani kejadian darurat via <em>Interrupt Handler</em>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: AKTIVITAS INTERAKTIF / LAB -->
+        <section id="section-aktivitas" class="tab-content hidden space-y-8">
+            <div class="glass-card p-6 rounded-2xl">
+                <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-flask text-cyan-400"></i> Laboratorium Simulasi Sistem Komputer
+                </h2>
+                <p class="text-slate-400 text-sm mt-1">Lakukan eksperimen interaktif di bawah ini untuk melihat alur kerja internal komputer secara real-time.</p>
+            </div>
+
+            <!-- Simulation 1: CPU Cycle Interactive Lab -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Simulasi 1: Siklus Eksekusi CPU (Fetch - Decode - Execute)</h3>
+                        <p class="text-xs text-slate-400">Klik tombol step di bawah untuk menyimulasikan pergerakan data dari RAM ke CPU.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="stepSim()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-md">
+                            <i class="fa-solid fa-play"></i> Jalankan Step Berikutnya
+                        </button>
+                        <button onclick="resetSim()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700">
+                            <i class="fa-solid fa-rotate-right"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Visual Canvas -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 bg-slate-950 p-6 rounded-xl border border-slate-800">
+                    <!-- Memory RAM Block -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                        <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center justify-between">
+                            <span>Main Memory (RAM)</span>
+                            <i class="fa-solid fa-memory"></i>
+                        </div>
+                        <div id="sim-ram-1" class="p-2.5 bg-slate-800 rounded text-xs font-mono text-slate-300 border border-slate-700 transition-all">
+                            [0x001] ADD R1, R2
+                        </div>
+                        <div id="sim-ram-2" class="p-2.5 bg-slate-800/50 rounded text-xs font-mono text-slate-500">
+                            [0x002] SUB R3, R1
+                        </div>
+                        <div id="sim-ram-3" class="p-2.5 bg-slate-800/50 rounded text-xs font-mono text-slate-500">
+                            [0x003] STORE 0x100
+                        </div>
+                    </div>
+
+                    <!-- CPU Internal Block -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3 md:col-span-2">
+                        <div class="text-xs font-bold text-cyan-400 uppercase tracking-wider flex items-center justify-between">
+                            <span>Central Processing Unit (CPU)</span>
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                                <span class="text-[10px] text-slate-400 block font-mono">Control Unit (CU)</span>
+                                <span id="sim-cu-status" class="text-xs font-bold text-slate-200">IDLE</span>
+                            </div>
+                            <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                                <span class="text-[10px] text-slate-400 block font-mono">Program Counter (PC)</span>
+                                <span id="sim-pc-val" class="text-xs font-mono font-bold text-cyan-400">0x001</span>
+                            </div>
+                            <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                                <span class="text-[10px] text-slate-400 block font-mono">Instruction Reg (IR)</span>
+                                <span id="sim-ir-val" class="text-xs font-mono font-bold text-indigo-400">-</span>
+                            </div>
+                            <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                                <span class="text-[10px] text-slate-400 block font-mono">ALU Output</span>
+                                <span id="sim-alu-val" class="text-xs font-mono font-bold text-emerald-400">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Status Log Box -->
+                        <div id="sim-status-log" class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs font-mono text-cyan-300">
+                            &gt; Siap. Klik "Jalankan Step Berikutnya" untuk memulai instruksi 1.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulation 2: Interactive Memory Pyramid -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
+                <h3 class="text-lg font-bold text-white">Simulasi 2: Eksplorasi Hirarki Memori Interaktif</h3>
+                <p class="text-xs text-slate-400">Klik pada salah satu lapisan hirarki memori untuk membandingkan Kecepatan vs Kapasitas vs Biaya.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center pt-2">
+                    <div class="space-y-2">
+                        <button onclick="selectMemoryTier('reg')" id="mem-tier-reg" class="w-full text-left p-3 rounded-xl bg-cyan-500/20 border border-cyan-500/50 hover:bg-cyan-500/30 transition-all font-semibold text-xs text-cyan-300">
+                            1. Register CPU
+                        </button>
+                        <button onclick="selectMemoryTier('cache')" id="mem-tier-cache" class="w-full text-left p-3 rounded-xl bg-indigo-500/20 border border-indigo-500/30 hover:bg-indigo-500/30 transition-all font-semibold text-xs text-indigo-300">
+                            2. Cache Memory (L1, L2, L3)
+                        </button>
+                        <button onclick="selectMemoryTier('ram')" id="mem-tier-ram" class="w-full text-left p-3 rounded-xl bg-purple-500/20 border border-purple-500/30 hover:bg-purple-500/30 transition-all font-semibold text-xs text-purple-300">
+                            3. Memori Utama (RAM)
+                        </button>
+                        <button onclick="selectMemoryTier('ssd')" id="mem-tier-ssd" class="w-full text-left p-3 rounded-xl bg-slate-800 border border-slate-700 hover:bg-slate-750 transition-all font-semibold text-xs text-slate-300">
+                            4. Secondary Storage (SSD/HDD)
+                        </button>
+                    </div>
+
+                    <!-- Details Box -->
+                    <div id="mem-detail-box" class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+                        <h4 id="mem-detail-title" class="text-cyan-400 font-bold text-base">Register CPU</h4>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex justify-between border-b border-slate-800 pb-1">
+                                <span class="text-slate-400">Waktu Akses (Latency):</span>
+                                <span id="mem-detail-latency" class="font-mono text-emerald-400">&lt; 1 Nanodetik</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-800 pb-1">
+                                <span class="text-slate-400">Tipikal Kapasitas:</span>
+                                <span id="mem-detail-capacity" class="font-mono text-white">beberapa KB</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-800 pb-1">
+                                <span class="text-slate-400">Relatif Biaya / Bit:</span>
+                                <span id="mem-detail-cost" class="font-mono text-amber-400">Sangat Mahal</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Sifat Penyimpanan:</span>
+                                <span id="mem-detail-volatile" class="font-mono text-rose-400">Volatile (Hilang jika mati listrik)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: KUIS EVALUASI -->
+        <section id="section-kuis" class="tab-content hidden space-y-8">
+            <!-- Quiz Header Banner -->
+            <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wider">Evaluasi Akhir Modul</span>
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-2 mt-1">
+                        <i class="fa-solid fa-graduation-cap text-cyan-400"></i> Kuis Evaluasi Sistem Komputer
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-1">10 Soal (3 Pilihan Ganda, 3 Menjodohkan, 2 Drag & Drop, 2 Benar-Salah).</p>
+                </div>
+                <div class="flex items-center gap-3 bg-slate-900/80 px-4 py-2 rounded-xl border border-slate-800">
+                    <i class="fa-solid fa-trophy text-yellow-400 text-xl"></i>
+                    <div>
+                        <div class="text-[10px] text-slate-400">Target Kelulusan</div>
+                        <div class="text-xs font-bold text-white">75 / 100 Poin</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Form Container -->
+            <form id="quiz-form" onsubmit="submitQuiz(event)" class="space-y-6">
+
+                <!-- BAGIAN 1: PILIHAN GANDA (3 Soal) -->
+                <div class="space-y-4">
+                    <h3 class="text-base font-bold text-cyan-400 uppercase tracking-wider border-b border-slate-800 pb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check"></i> Bagian I: Pilihan Ganda (3 Soal)
+                    </h3>
+
+                    <!-- Soal 1 -->
+                    <div class="glass-card p-5 sm:p-6 rounded-2xl space-y-3">
+                        <p class="text-sm font-semibold text-white">1. Komponen internal CPU yang berfungsi melakukan perhitungan matematika dan operasi perbandingan logika adalah...</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                            <label class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 cursor-pointer flex items-center gap-2">
+                                <input type="radio" name="q1" value="A" class="text-cyan-500 focus:ring-0"> A. Control Unit (CU)
+                            </label>
+                            <label class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 cursor-pointer flex items-center gap-2">
+                                <input type="radio" name="q1" value="B" class="text-cyan-500 focus:ring-0"> B. Arithmetic Logic Unit (ALU)
+                            </label>
+                            <label class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 cursor-pointer flex items-center gap-2">
+                                <input type="radio" name="q1" value="C" class="text-cyan-500 focus:ring-0"> C. Program Counter (PC)
+                            </label>
+                            <label class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 cursor-pointer flex items-center gap-2">
+                                <input type="radio" name="q1" value="D" class="text-cyan-500 focus:ring-0"> D. Secondary Storage
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Soal 2 -->
+                    <div class="glass-card p-5 sm:p-6 rounded-2xl space-y-3">
+                        <p class="text-sm font-semibold text-white">2. Manakah dari pilihan hirarki memori berikut yang memiliki kecepatan akses terpesat namun biaya produksi per bit paling mahal?</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                            <label class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 cursor-pointer flex items-center gap-2">
+                                <input type="radio" name="q2" value="A" class="text-cyan-500 focus:ring-0"> A. NVMe SSD
+                            </label>
+                            <label class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 cursor-pointer flex items-center gap-2">
+                                <input type="radio" name="q2" value="B" class="text-cyan-500 focus:ring-0"> B. RAM DDR5
+                            </label>
+                            <label class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 cursor-pointer flex items-center gap-2">
+                                <input type="radio" name="q2" value="C" class="text-cyan-500 focus:ring-0"> C. Register CPU
+                            </label>
+                            <label class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 cursor-pointer flex items-center gap-2">
+                                <input type="radio" name="q2" value="D" class="text-cyan-500 focus:ring-0"> D. Harddisk Eksternal
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Soal 3 -->
+                    <div class="glass-card p-5 sm:p-6 rounded-2xl space-y-3">
+                        <p class="text-sm font-semibold text-white">3. Tujuan utama penerapan teknik <em>Pipelining</em> pada arsitektur prosesor modern adalah...</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                            <label class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 cursor-pointer flex items-center gap-2">
+                                <input type="radio" name="q3" value="A" class="text-cyan-500 focus:ring-0"> A. Menghilangkan kebutuhan memori RAM
+                            </label>
+                            <label class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 cursor-pointer flex items-center gap-2">
+                                <input type="radio" name="q3" value="B" class="text-cyan-500 focus:ring-0"> B. Meningkatkan throughput dengan mengeksekusi beberapa instruksi secara paralel pada tahap berbeda
+                            </label>
+                            <label class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 cursor-pointer flex items-center gap-2">
+                                <input type="radio" name="q3" value="C" class="text-cyan-500 focus:ring-0"> C. Mengurangi daya listrik pendingin laptop
+                            </label>
+                            <label class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 cursor-pointer flex items-center gap-2">
+                                <input type="radio" name="q3" value="D" class="text-cyan-500 focus:ring-0"> D. Mengganti fungsi Sistem Operasi
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAGIAN 2: MENJODOHKAN (3 Soal) -->
+                <div class="space-y-4 pt-4">
+                    <h3 class="text-base font-bold text-indigo-400 uppercase tracking-wider border-b border-slate-800 pb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-link"></i> Bagian II: Menjodohkan (3 Soal)
+                    </h3>
+                    <p class="text-xs text-slate-400">Pilih pasangan definisi/fungsi yang tepat untuk setiap istilah komponen di bawah.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Pair 1 -->
+                        <div class="glass-card p-5 rounded-2xl space-y-3">
+                            <div class="text-cyan-400 font-bold text-sm">4. Control Unit (CU)</div>
+                            <select name="q4" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-slate-200 focus:border-cyan-500 outline-none">
+                                <option value="">-- Pilih Pasangan --</option>
+                                <option value="opt1">Memori utama sementara (volatile)</option>
+                                <option value="opt2">Pengendali dan pengatur alur kerja CPU</option>
+                                <option value="opt3">Media penyimpanan permanen (non-volatile)</option>
+                            </select>
+                        </div>
+
+                        <!-- Pair 2 -->
+                        <div class="glass-card p-5 rounded-2xl space-y-3">
+                            <div class="text-cyan-400 font-bold text-sm">5. RAM</div>
+                            <select name="q5" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-slate-200 focus:border-cyan-500 outline-none">
+                                <option value="">-- Pilih Pasangan --</option>
+                                <option value="opt1">Memori utama sementara (volatile)</option>
+                                <option value="opt2">Pengendali dan pengatur alur kerja CPU</option>
+                                <option value="opt3">Media penyimpanan permanen (non-volatile)</option>
+                            </select>
+                        </div>
+
+                        <!-- Pair 3 -->
+                        <div class="glass-card p-5 rounded-2xl space-y-3">
+                            <div class="text-cyan-400 font-bold text-sm">6. Solid State Drive (SSD)</div>
+                            <select name="q6" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-slate-200 focus:border-cyan-500 outline-none">
+                                <option value="">-- Pilih Pasangan --</option>
+                                <option value="opt1">Memori utama sementara (volatile)</option>
+                                <option value="opt2">Pengendali dan pengatur alur kerja CPU</option>
+                                <option value="opt3">Media penyimpanan permanen (non-volatile)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAGIAN 3: DRAG AND DROP (2 Soal) -->
+                <div class="space-y-4 pt-4">
+                    <h3 class="text-base font-bold text-emerald-400 uppercase tracking-wider border-b border-slate-800 pb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-hand-pointer"></i> Bagian III: Drag & Drop (2 Soal)
+                    </h3>
+
+                    <!-- Drag & Drop Soal 7 -->
+                    <div class="glass-card p-5 sm:p-6 rounded-2xl space-y-4">
+                        <p class="text-sm font-semibold text-white">7. Kelompokkan item ke dalam kategori Hardware atau Software yang sesuai!</p>
+                        
+                        <!-- Drag items reservoir -->
+                        <div class="flex flex-wrap gap-2 p-3 bg-slate-950 rounded-xl border border-slate-800" id="drag-items-7">
+                            <div draggable="true" ondragstart="drag(event)" id="drag-alu" class="drag-item px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-semibold">ALU (Arithmetic Logic Unit)</div>
+                            <div draggable="true" ondragstart="drag(event)" id="drag-linux" class="drag-item px-3 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-xs font-semibold">Sistem Operasi Linux</div>
+                            <div draggable="true" ondragstart="drag(event)" id="drag-cache" class="drag-item px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-semibold">Cache L2</div>
+                            <div draggable="true" ondragstart="drag(event)" id="drag-driver" class="drag-item px-3 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-xs font-semibold">Device Driver Graphics</div>
+                        </div>
+
+                        <!-- Drop Targets -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="drop-zone bg-slate-900 border-2 border-dashed border-slate-700 p-4 rounded-xl min-h-[100px] space-y-2" ondrop="drop(event, 'hardware')" ondragover="allowDrop(event)">
+                                <span class="text-xs font-bold text-cyan-400 uppercase block mb-1"><i class="fa-solid fa-microchip"></i> Kategori Hardware</span>
+                                <div id="drop-hardware" class="flex flex-wrap gap-2"></div>
+                            </div>
+                            <div class="drop-zone bg-slate-900 border-2 border-dashed border-slate-700 p-4 rounded-xl min-h-[100px] space-y-2" ondrop="drop(event, 'software')" ondragover="allowDrop(event)">
+                                <span class="text-xs font-bold text-indigo-400 uppercase block mb-1"><i class="fa-solid fa-code"></i> Kategori Software</span>
+                                <div id="drop-software" class="flex flex-wrap gap-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Drag & Drop Soal 8 -->
+                    <div class="glass-card p-5 sm:p-6 rounded-2xl space-y-4">
+                        <p class="text-sm font-semibold text-white">8. Urutkan Siklus Eksekusi CPU standar secara runtut dari langkah awal ke akhir!</p>
+
+                        <div class="flex flex-wrap gap-2 p-3 bg-slate-950 rounded-xl border border-slate-800" id="drag-items-8">
+                            <div draggable="true" ondragstart="drag(event)" id="drag-step-decode" class="drag-item px-3 py-1.5 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40 text-xs font-semibold">2. Decode</div>
+                            <div draggable="true" ondragstart="drag(event)" id="drag-step-execute" class="drag-item px-3 py-1.5 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40 text-xs font-semibold">3. Execute</div>
+                            <div draggable="true" ondragstart="drag(event)" id="drag-step-fetch" class="drag-item px-3 py-1.5 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40 text-xs font-semibold">1. Fetch</div>
+                        </div>
+
+                        <div class="drop-zone bg-slate-900 border-2 border-dashed border-slate-700 p-4 rounded-xl min-h-[80px]" ondrop="drop(event, 'sequence')" ondragover="allowDrop(event)">
+                            <span class="text-xs font-bold text-purple-400 uppercase block mb-2"><i class="fa-solid fa-arrow-down-1-9"></i> Kotak Urutan Siklus (Letakkan di sini)</span>
+                            <div id="drop-sequence" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAGIAN 4: BENAR / SALAH (2 Soal) -->
+                <div class="space-y-4 pt-4">
+                    <h3 class="text-base font-bold text-amber-400 uppercase tracking-wider border-b border-slate-800 pb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-toggle-on"></i> Bagian IV: Benar atau Salah (2 Soal)
+                    </h3>
+
+                    <!-- Soal 9 -->
+                    <div class="glass-card p-5 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <p class="text-sm font-semibold text-white max-w-xl">
+                            9. "Cache memory terpasang sangat dekat dengan inti CPU dan memiliki kecepatan jauh lebih tinggi dibandingkan memori utama (RAM)."
+                        </p>
+                        <div class="flex gap-3">
+                            <label class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-emerald-500 flex items-center gap-2 text-xs font-bold text-emerald-400">
+                                <input type="radio" name="q9" value="BENAR"> BENAR
+                            </label>
+                            <label class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-rose-500 flex items-center gap-2 text-xs font-bold text-rose-400">
+                                <input type="radio" name="q9" value="SALAH"> SALAH
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Soal 10 -->
+                    <div class="glass-card p-5 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <p class="text-sm font-semibold text-white max-w-xl">
+                            10. "Mekanisme Interupsi (Interrupt) menyebabkan komputer mengalami crash permanen dan harus dimatikan secara paksa."
+                        </p>
+                        <div class="flex gap-3">
+                            <label class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-emerald-500 flex items-center gap-2 text-xs font-bold text-emerald-400">
+                                <input type="radio" name="q10" value="BENAR"> BENAR
+                            </label>
+                            <label class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-rose-500 flex items-center gap-2 text-xs font-bold text-rose-400">
+                                <input type="radio" name="q10" value="SALAH"> SALAH
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-6 text-center">
+                    <button type="submit" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-indigo-500 to-purple-600 hover:opacity-95 text-white font-extrabold text-base shadow-xl shadow-cyan-500/25 transition-all">
+                        <i class="fa-solid fa-paper-plane mr-2"></i> Kirim Jawaban & Lihat Hasil Score
+                    </button>
+                </div>
+            </form>
+
+            <!-- Quiz Score Modal / Result Box -->
+            <div id="quiz-result-card" class="hidden glass-card rounded-2xl p-8 space-y-6 border-2 border-cyan-500/50">
+                <div class="text-center space-y-2">
+                    <div id="result-icon-badge" class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-3xl mb-4 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-white">Hasil Evaluasi Pembelajaran</h3>
+                    <p class="text-xs text-slate-400">Sistem Komputer • Informatika SMA Kelas 12</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
+                        <div class="text-[10px] text-slate-400 uppercase">Nilai Akhir</div>
+                        <div id="result-score" class="text-3xl font-extrabold text-cyan-400">100</div>
+                    </div>
+                    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
+                        <div class="text-[10px] text-slate-400 uppercase">Jawaban Benar</div>
+                        <div id="result-correct" class="text-3xl font-extrabold text-emerald-400">10 / 10</div>
+                    </div>
+                    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
+                        <div class="text-[10px] text-slate-400 uppercase">Status</div>
+                        <div id="result-status" class="text-lg font-bold text-emerald-400 mt-1">Lulus Predikat Sangat Baik</div>
+                    </div>
+                </div>
+
+                <div class="text-center pt-2">
+                    <button onclick="resetQuiz()" class="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700">
+                        <i class="fa-solid fa-arrow-rotate-left mr-1"></i> Coba Kuis Lagi
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-card border-t border-slate-800 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 space-y-1">
+            <p>© 2026 Media Pembelajaran Interaktif Informatika SMA Kelas 12 - Kurikulum Merdeka</p>
+            <p class="text-[11px] text-slate-600">Dirancang khusus untuk pembelajaran interaktif Sistem Komputer.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Main Tab Switching Logic
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('section-' + tabName).classList.remove('hidden');
+
+            // Update nav button styles
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-cyan-400', 'bg-slate-800/80');
+                btn.classList.add('text-slate-300');
+            });
+
+            const activeBtn = document.getElementById('nav-' + tabName);
+            if(activeBtn) {
+                activeBtn.classList.add('text-cyan-400', 'bg-slate-800/80');
+                activeBtn.classList.remove('text-slate-300');
+            }
+
+            // Close mobile menu if open
+            document.getElementById('mobile-menu').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Sub-Tab Materi Logic
+        function switchMateriSubTab(subId) {
+            document.querySelectorAll('.materi-sub-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('materi-content-' + subId).classList.remove('hidden');
+
+            document.querySelectorAll('.materi-tab-btn').forEach(btn => {
+                btn.classList.remove('text-cyan-400', 'bg-slate-800');
+                btn.classList.add('text-slate-400');
+            });
+
+            const activeSubBtn = document.getElementById('materi-btn-' + subId);
+            activeSubBtn.classList.add('text-cyan-400', 'bg-slate-800');
+            activeSubBtn.classList.remove('text-slate-400');
+        }
+
+        // --- SIMULATION 1: CPU CYCLE ---
+        let simStep = 0;
+        function stepSim() {
+            const ram1 = document.getElementById('sim-ram-1');
+            const cuStatus = document.getElementById('sim-cu-status');
+            const pcVal = document.getElementById('sim-pc-val');
+            const irVal = document.getElementById('sim-ir-val');
+            const aluVal = document.getElementById('sim-alu-val');
+            const log = document.getElementById('sim-status-log');
+
+            simStep = (simStep % 3) + 1;
+
+            if (simStep === 1) {
+                // Fetch Step
+                ram1.classList.add('border-cyan-400', 'bg-cyan-900/30');
+                cuStatus.innerText = "FETCHING INSTRUCTION";
+                cuStatus.className = "text-xs font-bold text-cyan-400";
+                irVal.innerText = "ADD R1, R2";
+                pcVal.innerText = "0x001";
+                aluVal.innerText = "-";
+                log.innerText = "> [Tahap 1: FETCH] Control Unit mengambil instruksi 'ADD R1, R2' dari memori RAM alamat 0x001 ke Instruction Register (IR).";
+            } else if (simStep === 2) {
+                // Decode Step
+                ram1.classList.remove('border-cyan-400', 'bg-cyan-900/30');
+                cuStatus.innerText = "DECODING OPERANDS";
+                cuStatus.className = "text-xs font-bold text-indigo-400";
+                log.innerText = "> [Tahap 2: DECODE] Control Unit menerjemahkan opcode 'ADD' dan menyiapkan register sumber R1 & R2 untuk diproses ALU.";
+            } else if (simStep === 3) {
+                // Execute Step
+                cuStatus.innerText = "EXECUTING ALU";
+                cuStatus.className = "text-xs font-bold text-emerald-400";
+                aluVal.innerText = "R1 + R2 = RESULT";
+                pcVal.innerText = "0x002";
+                log.innerText = "> [Tahap 3: EXECUTE] ALU menjumlahkan nilai R1 + R2. Program Counter (PC) bertambah ke alamat berikutnya 0x002.";
+            }
+        }
+
+        function resetSim() {
+            simStep = 0;
+            document.getElementById('sim-ram-1').className = "p-2.5 bg-slate-800 rounded text-xs font-mono text-slate-300 border border-slate-700 transition-all";
+            document.getElementById('sim-cu-status').innerText = "IDLE";
+            document.getElementById('sim-cu-status').className = "text-xs font-bold text-slate-200";
+            document.getElementById('sim-pc-val').innerText = "0x001";
+            document.getElementById('sim-ir-val').innerText = "-";
+            document.getElementById('sim-alu-val').innerText = "-";
+            document.getElementById('sim-status-log').innerText = "> Siap. Klik 'Jalankan Step Berikutnya' untuk memulai instruksi 1.";
+        }
+
+        // --- SIMULATION 2: MEMORY HIERARCHY DATA ---
+        const memData = {
+            reg: { title: "Register CPU", latency: "< 1 Nanodetik", capacity: "beberapa KB", cost: "Sangat Mahal", volatile: "Volatile (Hilang jika mati listrik)", color: "text-cyan-400" },
+            cache: { title: "Cache Memory (L1, L2, L3)", latency: "1 - 10 Nanodetik", capacity: "2 MB - 64 MB", cost: "Mahal", volatile: "Volatile", color: "text-indigo-400" },
+            ram: { title: "Memori Utama (RAM)", latency: "50 - 100 Nanodetik", capacity: "8 GB - 64 GB", cost: "Sedang", volatile: "Volatile", color: "text-purple-400" },
+            ssd: { title: "Secondary Storage (SSD / HDD)", latency: "0.1 - 10 Milidetik", capacity: "256 GB - 8 TB", cost: "Murah per Bit", volatile: "Non-Volatile (Tetap tersimpan)", color: "text-slate-300" }
+        };
+
+        function selectMemoryTier(tierKey) {
+            const data = memData[tierKey];
+            const titleEl = document.getElementById('mem-detail-title');
+            titleEl.innerText = data.title;
+            titleEl.className = `${data.color} font-bold text-base`;
+            document.getElementById('mem-detail-latency').innerText = data.latency;
+            document.getElementById('mem-detail-capacity').innerText = data.capacity;
+            document.getElementById('mem-detail-cost').innerText = data.cost;
+            document.getElementById('mem-detail-volatile').innerText = data.volatile;
+        }
+
+        // --- DRAG AND DROP HANDLERS ---
+        function allowDrop(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.add('drag-over');
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text/plain", ev.target.id);
+        }
+
+        function drop(ev, zoneType) {
+            ev.preventDefault();
+            ev.currentTarget.classList.remove('drag-over');
+            const data = ev.dataTransfer.getData("text/plain");
+            const draggedElement = document.getElementById(data);
+
+            if (zoneType === 'hardware' || zoneType === 'software') {
+                const targetBox = document.getElementById('drop-' + zoneType);
+                if (targetBox && draggedElement) {
+                    targetBox.appendChild(draggedElement);
+                }
+            } else if (zoneType === 'sequence') {
+                const targetBox = document.getElementById('drop-sequence');
+                if (targetBox && draggedElement) {
+                    targetBox.appendChild(draggedElement);
+                }
+            }
+        }
+
+        // --- QUIZ SCORING ENGINE ---
+        function submitQuiz(event) {
+            event.preventDefault();
+            let score = 0;
+
+            const form = document.getElementById('quiz-form');
+            const formData = new FormData(form);
+
+            // 1. Pilihan Ganda (3 x 10 Poin = 30 Poin)
+            if (formData.get('q1') === 'B') score += 10;
+            if (formData.get('q2') === 'C') score += 10;
+            if (formData.get('q3') === 'B') score += 10;
+
+            // 2. Menjodohkan (3 x 10 Poin = 30 Poin)
+            if (formData.get('q4') === 'opt2') score += 10;
+            if (formData.get('q5') === 'opt1') score += 10;
+            if (formData.get('q6') === 'opt3') score += 10;
+
+            // 3. Drag and Drop Soal 7 (Hardware vs Software - 10 Poin)
+            const hwItems = document.getElementById('drop-hardware').children;
+            const swItems = document.getElementById('drop-software').children;
+            let q7Correct = 0;
+            for (let item of hwItems) {
+                if (item.id === 'drag-alu' || item.id === 'drag-cache') q7Correct++;
+            }
+            for (let item of swItems) {
+                if (item.id === 'drag-linux' || item.id === 'drag-driver') q7Correct++;
+            }
+            if (q7Correct === 4) score += 10;
+
+            // Drag and Drop Soal 8 (Sequence - 10 Poin)
+            const seqItems = document.getElementById('drop-sequence').children;
+            if (seqItems.length === 3) {
+                if (seqItems[0].id === 'drag-step-fetch' && 
+                    seqItems[1].id === 'drag-step-decode' && 
+                    seqItems[2].id === 'drag-step-execute') {
+                    score += 10;
+                }
+            }
+
+            // 4. Benar / Salah (2 x 10 Poin = 20 Poin)
+            if (formData.get('q9') === 'BENAR') score += 10;
+            if (formData.get('q10') === 'SALAH') score += 10;
+
+            // Display Results
+            const resultCard = document.getElementById('quiz-result-card');
+            resultCard.classList.remove('hidden');
+
+            document.getElementById('result-score').innerText = score;
+            document.getElementById('result-correct').innerText = `${score / 10} / 10`;
+
+            const statusEl = document.getElementById('result-status');
+            const iconBadge = document.getElementById('result-icon-badge');
+
+            if (score >= 75) {
+                statusEl.innerText = "LULUS (Sangat Baik)";
+                statusEl.className = "text-lg font-bold text-emerald-400 mt-1";
+                iconBadge.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-3xl mb-4 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+                
+                // Trigger Confetti Celebration
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            } else {
+                statusEl.innerText = "BELUM LULUS (Perlu Remedial)";
+                statusEl.className = "text-lg font-bold text-rose-400 mt-1";
+                iconBadge.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-3xl mb-4 bg-rose-500/20 text-rose-400 border border-rose-500/40";
+            }
+
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetQuiz() {
+            document.getElementById('quiz-form').reset();
+            document.getElementById('quiz-result-card').classList.add('hidden');
+
+            // Reset drag and drop positions
+            const dragContainer7 = document.getElementById('drag-items-7');
+            const dropHw = document.getElementById('drop-hardware');
+            const dropSw = document.getElementById('drop-software');
+
+            while (dropHw.firstChild) dragContainer7.appendChild(dropHw.firstChild);
+            while (dropSw.firstChild) dragContainer7.appendChild(dropSw.firstChild);
+
+            const dragContainer8 = document.getElementById('drag-items-8');
+            const dropSeq = document.getElementById('drop-sequence');
+            while (dropSeq.firstChild) dragContainer8.appendChild(dropSeq.firstChild);
+
+            window.scrollTo({ top: document.getElementById('section-kuis').offsetTop, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
